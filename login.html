@@ -1,36 +1,46 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <title>Connexion</title>
-    <link rel="stylesheet" href="CV.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Se connecter — CampusConnect</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <h2>Accès aux plans de l'Étoile Noire</h2>
-
-    <form id="login-form">
-        <input type="password" id="password" name="password" placeholder="Mot de passe secret" required>
-        <button type="submit">Se connecter</button>
-    </form>
-
-    <p id="erreur" style="color: red; display: none;"></p>
-
-    <script>
-        const form = document.getElementById("login-form");
-        const passwordInput = document.getElementById("password");
-        const erreurEl = document.getElementById("erreur");
-
-        form.addEventListener("submit", function (event) {
-            event.preventDefault();
-
-            if (passwordInput.value === "force") {
-                sessionStorage.setItem("user", "Jedi");
-                window.location.href = "secret.html"; // ou "secret.php" si le serveur gère PHP
-            } else {
-                erreurEl.textContent = "Mot de passe incorrect, jeune Padawan...";
-                erreurEl.style.display = "block";
-            }
-        });
-    </script>
+  <header class="site" id="site-header"></header>
+  <main class="narrow">
+    <h1>Se connecter</h1>
+    <p class="lead">Accédez à votre espace personnel.</p>
+    <div class="panel">
+      <div class="alert err" id="error" role="alert" hidden>Identifiants incorrects. Vérifiez votre e-mail et votre mot de passe.</div>
+      <form id="form" novalidate>
+        <div class="field">
+          <label for="email">E-mail universitaire</label>
+          <input id="email" name="email" type="email" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="password">Mot de passe</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn full" type="submit">Se connecter</button>
+      </form>
+    </div>
+    <p class="alt">Pas encore de compte ? <a href="register.html">Créer un compte</a></p>
+  </main>
+  <script src="app.js"></script>
+  <script>
+    CC.nav("login.html");
+    const next = new URLSearchParams(location.search).get("next");
+    const target = next && /^[a-z-]+\.html$/.test(next) ? next : "events.html"; // évite les redirections ouvertes
+    if (CC.session()) location.replace(target);
+    const form = document.getElementById("form"), err = document.getElementById("error");
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      err.hidden = true;
+      const r = await CC.login({ email: form.email.value, password: form.password.value });
+      if (r.ok) location.href = target;
+      else { err.hidden = false; form.password.value = ""; form.password.focus(); }
+    });
+  </script>
 </body>
 </html>
