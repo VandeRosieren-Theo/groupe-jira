@@ -1,46 +1,19 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Se connecter — CampusConnect</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Se connecter – CampusConnect</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <header class="site" id="site-header"></header>
-  <main class="narrow">
-    <h1>Se connecter</h1>
-    <p class="lead">Accédez à votre espace personnel.</p>
-    <div class="panel">
-      <div class="alert err" id="error" role="alert" hidden>Identifiants incorrects. Vérifiez votre e-mail et votre mot de passe.</div>
-      <form id="form" novalidate>
-        <div class="field">
-          <label for="email">E-mail universitaire</label>
-          <input id="email" name="email" type="email" autocomplete="email" required>
-        </div>
-        <div class="field">
-          <label for="password">Mot de passe</label>
-          <input id="password" name="password" type="password" autocomplete="current-password" required>
-        </div>
-        <button class="btn full" type="submit">Se connecter</button>
-      </form>
-    </div>
-    <p class="alt">Pas encore de compte ? <a href="register.html">Créer un compte</a></p>
-  </main>
-  <script src="app.js"></script>
-  <script>
-    CC.nav("login.html");
-    const next = new URLSearchParams(location.search).get("next");
-    const target = next && /^[a-z-]+\.html$/.test(next) ? next : "events.html"; // évite les redirections ouvertes
-    if (CC.session()) location.replace(target);
-    const form = document.getElementById("form"), err = document.getElementById("error");
-    form.addEventListener("submit", async e => {
-      e.preventDefault();
-      err.hidden = true;
-      const r = await CC.login({ email: form.email.value, password: form.password.value });
-      if (r.ok) location.href = target;
-      else { err.hidden = false; form.password.value = ""; form.password.focus(); }
-    });
-  </script>
+<body data-page="login">
+<p class="proto">Prototype de démonstration · Sprint 1 · données d’exemple enregistrées dans le navigateur</p>
+<header><div class="wrap">
+<a class="logo" href="index.html">Campus<span>Connect</span></a>
+<nav id="nav"></nav>
+</div></header>
+<main><div class="wrap" id="view"></div></main>
+<script src="app.js"></script>
 </body>
 </html>
