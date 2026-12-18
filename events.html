@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Événements — CampusConnect</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site" id="site-header"></header>
+  <main>
+    <h1>Événements à venir</h1>
+    <p class="lead">Les activités proposées sur le campus, par date.</p>
+    <div id="notice"></div>
+    <ul class="events" id="list"></ul>
+  </main>
+  <script src="app.js"></script>
+  <script>
+    CC.nav("events.html");
+    const list = document.getElementById("list"), notice = document.getElementById("notice");
+
+    function action(ev) {
+      const left = CC.remaining(ev), s = CC.session();
+      if (CC.isRegistered(ev)) return `<button class="btn" disabled>Déjà inscrit</button>`;
+      if (left <= 0) return `<button class="btn" disabled>Complet</button>`;
+      if (!s) return `<a class="btn ghost" href="login.html?next=events.html">Se connecter pour s'inscrire</a>`;
+      return `<button class="btn" data-id="${ev.id}" type="button">S'inscrire</button>`;
+    }
+
+    function seats(ev) {
+      const left = CC.remaining(ev);
+      if (left <= 0) return `<span class="seats full">Complet</span>`;
+      return `<span class="seats${left <= 10 ? " low" : ""}">${left} place${left > 1 ? "s" : ""} restante${left > 1 ? "s" : ""}</span>`;
+    }
+
+    function render() {
+      const evs = CC.upcoming();
+      if (!evs.length) { list.innerHTML = `<li class="empty panel">Aucun événement à venir pour le moment.</li>`; return; }
+      list.innerHTML = evs.map(ev => `
+        <li class="event">
+          <div class="date"><div class="d">${CC.fmt.day(ev.date)}</div><div class="m">${CC.fmt.month(ev.date)}</div></div>
+          <div>
+            <h2>${CC.esc(ev.title)}</h2>
+            <p class="meta">${CC.fmt.full(ev.date)} — ${CC.esc(ev.place)}</p>
+            ${seats(ev)}
+          </div>
+          <div class="act">${action(ev)}</div>
+        </li>`).join("");
+    }
+
+    list.addEventListener("click", e => {
+      const b = e.target.closest("button[data-id]"); if (!b) return;
+      const r = CC.enroll(b.dataset.id);
+      if (r.ok) {
+        render();
+        notice.innerHTML = `<div class="alert ok" role="status">Inscription confirmée. Retrouvez-la dans <a href="my-registrations.html">Mes inscriptions</a>.</div>`;
+      } else {
+        const msg = { full: "Cet événement est complet.", duplicate: "Vous êtes déjà inscrit à cet événement.", auth: "Connectez-vous pour vous inscrire.", unknown: "Événement introuvable." }[r.reason];
+        notice.innerHTML = `<div class="alert err" role="alert">${msg}</div>`;
+        render();
+      }
+    });
+    render();
+  </script>
+</body>
+</html>
